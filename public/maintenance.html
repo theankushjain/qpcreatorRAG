@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QPCreator - Under Maintenance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .maintenance-container {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .maintenance-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .maintenance-icon svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .maintenance-message {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .maintenance-message h2 {
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .maintenance-message p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .countdown {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            font-weight: 600;
+        }
+
+        .contact-info {
+            background: #edf2f7;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .contact-info h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info p {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 640px) {
+            .maintenance-container {
+                padding: 2rem 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="maintenance-container">
+        <div class="maintenance-icon">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+        </div>
+        
+        <h1>QPCreator</h1>
+        <p class="subtitle">Question Paper Generator</p>
+        
+        <div class="maintenance-message">
+            <h2>🚧 Under Maintenance</h2>
+            <p>We're currently performing scheduled maintenance to improve your experience.</p>
+            <p>We'll be back online within <strong>48 hours</strong> with enhanced features and better performance.</p>
+        </div>
+        
+        <div class="countdown">
+            <div>⏰ Expected Return: 48 Hours</div>
+        </div>
+        
+        <div class="contact-info">
+            <h3>📞 Need Immediate Assistance?</h3>
+            <p>If you have urgent questions or need support, please contact us:</p>
+            <p>Email: <a href="mailto:support@qpapercreator.com">support@qpapercreator.com</a></p>
+            <p>Website: <a href="https://theankushjain.blogspot.com/" target="_blank">theankushjain.blogspot.com</a></p>
+        </div>
+        
+        <div class="footer">
+            <p>Thank you for your patience. We're working hard to bring you the best experience!</p>
+            <p style="margin-top: 0.5rem;">© 2024 QPCreator. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Optional: Add a countdown timer
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const maintenanceStart = now;
+            const maintenanceEnd = maintenanceStart + (48 * 60 * 60 * 1000); // 48 hours from now
+            
+            const timeLeft = maintenanceEnd - now;
+            
+            if (timeLeft > 0) {
+                const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                const countdownElement = document.querySelector('.countdown div');
+                if (countdownElement) {
+                    countdownElement.textContent = `⏰ Time Remaining: ${hours}h ${minutes}m ${seconds}s`;
+                }
+            } else {
+                const countdownElement = document.querySelector('.countdown div');
+                if (countdownElement) {
+                    countdownElement.textContent = '🎉 Maintenance Complete! Please refresh the page.';
+                }
+            }
+        }
+        
+        // Update countdown every second
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+    </script>
+</body>
+</html>

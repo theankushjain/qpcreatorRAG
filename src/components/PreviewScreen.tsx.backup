@@ -1,0 +1,1072 @@
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Download, RefreshCw, Eye, X, Users, MessageCircle, Save } from 'lucide-react';
+import { PaperConfig, GeneratedQuestion, GeneratedPaper } from '../types';
+import { generateUnicodePDF as generatePDF, generateCompressedPDF } from '../services/unicodePDFGenerator';
+import { generateDOCX } from '../services/docGenerator';
+import QuestionPaper from './QuestionPaper';
+import Navbar from './Navbar';
+import GenerationProgress from './GenerationProgress';
+import AnimatedQuestionCard from './AnimatedQuestionCard';
+import BlurRevealCard from './BlurRevealCard';
+import { analytics } from '../utils/analytics';
+import { useAuth } from '../contexts/AuthContext';
+import { collection, addDoc } from 'firebase/firestore';
+import { db } from '../config/firebase';
+
+interface PreviewScreenProps {
+  config: PaperConfig;
+  onBack: () => void;
+  onStartOver: () => void;
+  onNavigate?: (page: string) => void;
+  onPaperSaved?: () => void;
+  existingPaper?: GeneratedPaper; // Add support for existing paper
+  openedFrom?: 'form' | 'papers' | 'current-paper'; // Track where the paper was opened from
+}
+
+const PreviewScreen: React.FC<PreviewScreenProps> = ({ config, onBack, onStartOver, onNavigate, onPaperSaved, existingPaper, openedFrom = 'form' }) => {
+  const { currentUser } = useAuth();
+  const [isGenerating, setIsGenerating] = useState(true);
+  const [generatedPaper, setGeneratedPaper] = useState<GeneratedPaper | null>(null);
+  const [showAnswerKey, setShowAnswerKey] = useState(false);
+  const [showCommunityPrompt, setShowCommunityPrompt] = useState(false);
+  const [pendingDownload, setPendingDownload] = useState<{ type: 'PDF' | 'DOCX'; action: () => void } | null>(null);
+  const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
+  const [isDownloadingDOCX, setIsDownloadingDOCX] = useState(false);
+  const [isSavingPaper, setIsSavingPaper] = useState(false);
+  const [useCompressedPDF, setUseCompressedPDF] = useState(true); // Default to compressed PDF
+  
+  // Enhanced generation experience state
+  const [generationProgress, setGenerationProgress] = useState(0);
+  const [sectionProgress, setSectionProgress] = useState<Record<string, { completed: number; total: number; status: 'pending' | 'generating' | 'completed' }>>({});
+  const [generationStatus, setGenerationStatus] = useState('Preparing question generation...');
+  const [completedSections, setCompletedSections] = useState<string[]>([]);
+  const [currentGeneratingSection, setCurrentGeneratingSection] = useState<string>('');
+
+  // Save last viewed finished/working paper so it can be revisited from anywhere
+  const saveLastViewedPaper = (paper: GeneratedPaper) => {
+    try {
+      localStorage.setItem('lastViewedPaper', JSON.stringify(paper));
+    } catch (err) {
+      console.error('Error saving last viewed paper:', err);
+    }
+  };
+
+
+  // Helper function to save current paper progress
+  const saveCurrentPaperProgress = (generatedPaper?: GeneratedPaper) => {
+    try {
+      const currentPaperData = {
+        config,
+        generatedPaper,
+        timestamp: new Date().toISOString(),
+        isGenerating: !generatedPaper || generatedPaper.questions.some(q => q.isGenerating)
+      };
+      localStorage.setItem('currentPaper', JSON.stringify(currentPaperData));
+    } catch (error) {
+      console.error('Error saving current paper progress:', error);
+    }
+  };
+
+  // Helper function to clear current paper
+  const clearCurrentPaper = () => {
+    try {
+      localStorage.removeItem('currentPaper');
+    } catch (error) {
+      console.error('Error clearing current paper:', error);
+    }
+  };
+
+  useEffect(() => {
+    generatePaper();
+  }, []);
+
+  const savePaperToFirestore = async (downloadType: 'PDF' | 'DOCX' | 'SAVE') => {
+    console.log('🔍 savePaperToFirestore called with:', { downloadType, hasGeneratedPaper: !!generatedPaper, hasCurrentUser: !!currentUser });
+    
+    if (!generatedPaper || !currentUser) {
+      console.log('❌ Missing required data for saving:', { generatedPaper: !!generatedPaper, currentUser: !!currentUser });
+      return;
+    }
+
+    try {
+      // Helper function to remove undefined values
+      const removeUndefined = (obj: any): any => {
+        if (obj === null || obj === undefined) return null;
+        if (Array.isArray(obj)) {
+          return obj.map(removeUndefined).filter(item => item !== undefined);
+        }
+        if (typeof obj === 'object') {
+          const cleaned: any = {};
+          for (const [key, value] of Object.entries(obj)) {
+            if (value !== undefined) {
+              cleaned[key] = removeUndefined(value);
+            }
+          }
+          return cleaned;
+        }
+        return obj;
+      };
+
+      const paperData = {
+        title: config.paperTitle || `${config.subject} Question Paper`,
+        userId: currentUser.uid,
+        institution: config.institutionName || '',
+        subject: config.subject || '',
+        className: config.className || '',
+        topics: config.topics || '',
+        totalQuestions: generatedPaper.questions?.length || 0,
+        totalMarks: config.sections.reduce((sum, section) => sum + (section.questionCount * section.marksPerQuestion), 0),
+        sections: config.sections || [],
+        // Save complete paper content for re-display
+        config: removeUndefined(config),
+        questions: removeUndefined(generatedPaper.questions || []),
+        answerKey: removeUndefined(generatedPaper.answerKey || []),
+        downloadType: downloadType,
+        isDraft: false // Don't mark saved papers as drafts - they should be accessible
+      };
+
+      // Validate required fields
+      if (!paperData.userId) {
+        throw new Error('User ID is required');
+      }
+      if (!paperData.title) {
+        throw new Error('Paper title is required');
+      }
+      if (!paperData.subject) {
+        throw new Error('Subject is required');
+      }
+
+      // Remove any undefined values from the final object
+      const cleanedPaperData = removeUndefined(paperData);
+      
+      // Add Date objects AFTER cleaning to ensure they're not affected by removeUndefined
+      const now = new Date();
+      cleanedPaperData.createdAt = now;
+      cleanedPaperData.completedAt = now; // Always set completedAt for saved papers
+      
+      console.log('📅 Date objects being saved:', {
+        createdAt: now,
+        completedAt: now,
+        createdAtISO: now.toISOString(),
+        completedAtISO: now.toISOString()
+      });
+      
+      // Debug: Check for any remaining undefined values
+      const checkForUndefined = (obj: any, path = ''): void => {
+        for (const [key, value] of Object.entries(obj)) {
+          const currentPath = path ? `${path}.${key}` : key;
+          if (value === undefined) {
+            console.error(`❌ Found undefined value at path: ${currentPath}`);
+          } else if (typeof value === 'object' && value !== null) {
+            checkForUndefined(value, currentPath);
+          }
+        }
+      };
+      
+      checkForUndefined(cleanedPaperData);
+      
+      await addDoc(collection(db, 'generatedPapers'), cleanedPaperData);
+      
+      if (downloadType === 'SAVE') {
+        // Keep the paper accessible in My Papers section
+        console.log('✅ Paper saved successfully to My Papers section');
+      } else {
+        // For PDF/DOCX downloads, also save to My Papers section
+        console.log(`✅ Paper saved to My Papers section with downloadType: ${downloadType}`);
+        clearCurrentPaper(); // Clear current paper after successful download
+      }
+    } catch (error) {
+      console.error('❌ Error saving paper to Firestore:', error);
+      console.error('❌ Error details:', error);
+    }
+  };
+
+  // Create fallback placeholder questions
+  const createFallbackQuestions = (config: PaperConfig): GeneratedQuestion[] => {
+    const questions: GeneratedQuestion[] = [];
+    let questionId = 1;
+    
+    config.sections.forEach(section => {
+      const totalQuestionsInSection = section.questionCount + (section.optionalQuestions || 0);
+      for (let i = 0; i < totalQuestionsInSection; i++) {
+        const isMCQ = section.name.toLowerCase().includes('mcq') || section.name.toLowerCase().includes('multiple choice');
+        const isCompetency = section.name.toLowerCase().includes('competency');
+        const isLong = section.name.toLowerCase().includes('long');
+        const isAssertionReason = section.name.toLowerCase().includes('assertion reason');
+        
+        let questionType = 'short';
+        let options = undefined;
+        let answer: string | string[] = 'Answer will be generated when question is created.';
+        let questionText = `Question ${questionId}: [Question content will be generated when you click "Generate Question"]`;
+        
+        if (isMCQ) {
+          questionType = 'mcq';
+          options = ['Option A', 'Option B', 'Option C', 'Option D'];
+        } else if (isCompetency) {
+          questionType = 'competency';
+          options = ['Sub-question 1', 'Sub-question 2', 'Sub-question 3', 'Sub-question 4', 'Sub-question 5'];
+          answer = ['Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5'];
+          questionText = `Competency Question ${questionId}: [Scenario and competency questions will be generated when you click "Generate Question"]`;
+        } else if (isLong) {
+          questionType = 'long';
+        } else if (isAssertionReason) {
+          questionType = 'assertion-reason';
+          answer = 'A';
+          questionText = `Assertion Reason Question ${questionId}: [Assertion and reason statements will be generated when you click "Generate Question"]`;
+        }
+        
+        questions.push({
+          id: `fallback-${section.name}-${i + 1}-${Date.now()}`,
+          question: questionText,
+          options: options,
+          answer: answer,
+          marks: section.marksPerQuestion,
+          section: section.name,
+          type: questionType as 'mcq' | 'short' | 'long' | 'competency',
+          topics: Array.isArray(config.topics) ? config.topics : 
+                 typeof config.topics === 'string' ? config.topics.split(',').map(t => t.trim()) : ['General Topics'],
+          isPlaceholder: true,
+          isGenerating: true, // Enable blur animation for fallback questions
+          difficulty: 5
+        });
+        questionId++;
+      }
+    });
+    
+    return questions;
+  };
+
+  const generatePaper = async () => {
+    
+    // If we have an existing paper (saved draft), use it instead of generating new placeholders
+    if (existingPaper && existingPaper.questions) {
+      
+      // Ensure questions have proper regeneration state
+      const questionsWithRegenerationState = existingPaper.questions.map(q => ({
+        ...q,
+        isGenerating: false, // Stop any blur animation for existing questions
+        isPlaceholder: false, // Mark as not placeholder since they're real questions
+        // Ensure the question text doesn't contain generating text
+        question: q.question?.replace(/Generating question|Generating\.\.\.|not available|could not be generated/g, '') || q.question,
+        // Ensure difficulty is set
+        difficulty: q.difficulty || 5
+      }));
+      
+      const paperWithQuestions: GeneratedPaper = {
+        ...existingPaper,
+        questions: questionsWithRegenerationState,
+        answerKey: questionsWithRegenerationState
+      };
+      
+      
+      setGeneratedPaper(paperWithQuestions);
+      setIsGenerating(false);
+      saveCurrentPaperProgress(paperWithQuestions);
+      
+      return; // Don't start new generation for existing papers
+    }
+    
+    // First, create placeholder questions immediately
+    const placeholderQuestions = createFallbackQuestions(config);
+    
+    const initialPaper: GeneratedPaper = {
+      config: {
+        ...config,
+        examType: config.examType || 'Exam'
+      },
+      questions: placeholderQuestions,
+      answerKey: placeholderQuestions
+    };
+    
+    setGeneratedPaper(initialPaper);
+    setIsGenerating(false); // Show the paper immediately
+    saveCurrentPaperProgress(initialPaper); // Save initial paper with placeholders
+    
+    
+    // Start the blur animation immediately for fallback questions
+    
+    // Now start parallel generation in the background
+    startParallelGeneration(config, placeholderQuestions);
+  };
+
+  const startParallelGeneration = async (config: PaperConfig, placeholderQuestions: GeneratedQuestion[]) => {
+    try {
+      
+      // Call backend API for parallel generation
+        const apiBaseUrl = import.meta.env.DEV ? 'http://localhost:8080' : '';
+      
+      
+      console.log('🔍 DEBUG: Sending config to backend:', JSON.stringify(config, null, 2));
+      
+      const response = await fetch(`${apiBaseUrl}/api/generate-questions-parallel`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            config,
+            existingQuestions: (generatedPaper?.questions ?? placeholderQuestions)
+          })
+        });
+
+
+        if (!response.ok) {
+        console.error('❌ Failed to start parallel generation, status:', response.status);
+        console.error('❌ Response text:', await response.text());
+        // Don't return - keep the placeholder questions visible
+            return;
+          }
+          
+        // Handle streaming response
+        const reader = response.body?.getReader();
+        if (!reader) {
+          console.error('No response body reader available');
+          return;
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+
+        while (true) {
+          const { done, value } = await reader.read();
+          
+          if (done) break;
+          
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || ''; // Keep incomplete line in buffer
+          
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                
+                if (data.success && data.questions) {
+                  console.log('🔍 DEBUG: Received questions from backend:', data.questions.length);
+        
+        // Update generation status
+        if (data.isStreaming) {
+          setGenerationStatus('Generating questions with AI...');
+          } else {
+          setGenerationStatus('Finalizing question paper...');
+        }
+        
+        // Update section progress
+        const sectionCounts: Record<string, { completed: number; total: number }> = {};
+        data.questions.forEach((q: GeneratedQuestion) => {
+          if (!sectionCounts[q.section]) {
+            sectionCounts[q.section] = { completed: 0, total: 0 };
+          }
+          sectionCounts[q.section].total++;
+          // Question is completed if it's not generating, not a placeholder, and doesn't contain generating text
+          if (!q.isGenerating && !q.isPlaceholder && !q.question?.includes('Generating') && !q.question?.includes('Regenerating')) {
+            sectionCounts[q.section].completed++;
+          }
+        });
+        
+        // Update section progress state
+        setSectionProgress(prev => {
+          const updated = { ...prev };
+          Object.keys(sectionCounts).forEach(sectionName => {
+            const counts = sectionCounts[sectionName];
+            updated[sectionName] = {
+              ...prev[sectionName],
+              completed: counts.completed,
+              total: counts.total,
+              status: counts.completed === counts.total ? 'completed' : 'generating'
+            };
+          });
+          return updated;
+        });
+        
+        // Update completed sections
+        const newCompletedSections = Object.keys(sectionCounts).filter(sectionName => {
+          const counts = sectionCounts[sectionName];
+          return counts.completed === counts.total && counts.total > 0;
+        });
+        setCompletedSections(newCompletedSections);
+        
+        // Update current generating section
+        const generatingSections = Object.keys(sectionCounts).filter(sectionName => {
+          const counts = sectionCounts[sectionName];
+          return counts.completed < counts.total;
+        });
+        if (generatingSections.length > 0) {
+          setCurrentGeneratingSection(generatingSections[0]);
+        }
+        
+        // Calculate overall progress
+        const totalQuestions = data.questions.length;
+        const completedQuestions = data.questions.filter((q: GeneratedQuestion) => 
+          !q.isGenerating && !q.isPlaceholder && !q.question?.includes('Generating') && !q.question?.includes('Regenerating')
+        ).length;
+        const overallProgress = totalQuestions > 0 ? (completedQuestions / totalQuestions) * 100 : 0;
+        setGenerationProgress(overallProgress);
+        
+        
+        // Merge with existing questions so completed ones are NOT overwritten by fallbacks
+        setGeneratedPaper(prev => {
+          
+          const existing = prev?.questions ?? placeholderQuestions;
+
+          const mergedQuestions: GeneratedQuestion[] = existing.map((current, index) => {
+            const incoming: GeneratedQuestion | undefined = data.questions[index];
+            if (!incoming) return current;
+
+            // Check if current question is a placeholder or failed generation
+            const isPlaceholder = current && current.question && (
+              current.question.includes('Generating question') || 
+              current.question.includes('not available') ||
+              current.question.includes('could not be generated')
+            );
+            const alreadyFinal = current && !current.isGenerating && !isPlaceholder && 
+                               !current.question?.includes('Generating') && 
+                               !current.question?.includes('not available');
+            
+            
+            if (alreadyFinal) {
+              // Keep user's generated/regenerated content intact
+              return current;
+            }
+
+            // Adopt backend result but preserve the stable id to avoid UI re-triggers
+            // Check if incoming question is actually generated or still failed/placeholder
+            const isFailedQuestion = incoming.question?.includes('not available') || 
+                                   incoming.question?.includes('could not be generated') ||
+                                   incoming.question?.includes('Generating') ||
+                                   incoming.isPlaceholder;
+            
+            const mergedQuestion = {
+              ...incoming,
+              id: current?.id || incoming.id,
+              isGenerating: isFailedQuestion, // Keep generating state for failed questions
+              isPlaceholder: isFailedQuestion // Mark failed questions as placeholders
+            } as GeneratedQuestion;
+            
+            return mergedQuestion;
+          });
+
+          const mergedPaper: GeneratedPaper = {
+        config: {
+          ...config,
+              examType: config.examType || 'Exam'
+            },
+            questions: mergedQuestions,
+            answerKey: mergedQuestions
+          };
+
+          
+          
+          // Check if any questions are still showing as generating
+          const stillGenerating = mergedQuestions.filter(q => 
+            q.question?.includes('Generating question') || 
+            q.question?.includes('Generating...') ||
+            q.question?.includes('not available') ||
+            q.question?.includes('could not be generated') ||
+            q.isGenerating || 
+            q.isPlaceholder
+          );
+          
+          // Persist progress so users can resume seamlessly
+          saveCurrentPaperProgress(mergedPaper);
+          saveLastViewedPaper(mergedPaper);
+          return mergedPaper;
+        });
+                }
+              } catch (parseError) {
+                console.error('❌ Error parsing streaming data:', parseError);
+              }
+            }
+          }
+        }
+        
+      
+    } catch (err) {
+      console.error('❌ Error in streaming generation:', err);
+      console.error('❌ Error details:', err);
+      // Keep the placeholder questions if generation fails
+      
+      // Set a timeout to stop the blur animation after 10 seconds
+      setTimeout(() => {
+        setGeneratedPaper(prev => {
+          if (!prev) return prev;
+          
+          const updatedQuestions = prev.questions.map(q => ({
+            ...q,
+            isGenerating: false // Stop the blur animation
+          }));
+          
+          return {
+            ...prev,
+            questions: updatedQuestions,
+            answerKey: updatedQuestions
+          };
+        });
+      }, 10000); // 10 seconds timeout
+    }
+  };
+
+
+  const handleDownloadPDF = () => {
+    if (!generatedPaper) return;
+    
+    const downloadAction = async () => {
+      try {
+        setIsDownloadingPDF(true);
+        
+        // Track PDF generation start
+        analytics.trackEvent('pdf_generation_started', {
+          questionCount: generatedPaper.questions.length,
+          hasAnswerKey: showAnswerKey
+        });
+
+        // Save to Firestore before download
+        console.log('💾 Saving paper to Firestore before PDF download...');
+        try {
+          await savePaperToFirestore('PDF');
+          console.log('✅ Paper saved to Firestore successfully');
+        } catch (error) {
+          console.error('❌ Error saving paper to Firestore during PDF download:', error);
+          // Continue with PDF generation even if saving fails
+        }
+        
+        // Generate and download PDF
+        if (useCompressedPDF) {
+          await generateCompressedPDF(generatedPaper);
+        } else {
+          await generatePDF(generatedPaper);
+        }
+        
+        // Track successful PDF generation
+        analytics.trackEvent('pdf_generated_successfully', {
+          questionCount: generatedPaper.questions.length,
+          hasAnswerKey: showAnswerKey
+        });
+        
+        // Show success message
+        alert('PDF downloaded successfully! The paper has also been saved to your "My Papers" section.');
+        
+        // Notify parent component to refresh papers list
+        if (onPaperSaved) {
+          console.log('📄 PreviewScreen: Calling onPaperSaved callback after PDF download');
+          onPaperSaved();
+        }
+        
+        // Re-enable button after a delay
+        setTimeout(() => {
+          setIsDownloadingPDF(false);
+        }, 2000);
+        
+      } catch (err) {
+        console.error('PDF generation failed:', err);
+        
+        // Track PDF generation error
+        analytics.trackError('pdf_generation_failed', err instanceof Error ? err.message : 'Unknown error');
+        
+        // Re-enable button immediately on error
+        setIsDownloadingPDF(false);
+      }
+    };
+
+    setPendingDownload({ type: 'PDF', action: downloadAction });
+    setShowCommunityPrompt(true);
+  };
+
+  const handleDownloadDOCX = () => {
+    if (!generatedPaper) return;
+    
+    const downloadAction = async () => {
+      try {
+        setIsDownloadingDOCX(true);
+        
+        // Track DOCX generation start
+        analytics.trackEvent('docx_generation_started', {
+          questionCount: generatedPaper.questions.length,
+          hasAnswerKey: showAnswerKey
+        });
+
+        // Save to Firestore before download
+        console.log('💾 Saving paper to Firestore before DOCX download...');
+        try {
+          await savePaperToFirestore('DOCX');
+          console.log('✅ Paper saved to Firestore successfully');
+        } catch (error) {
+          console.error('❌ Error saving paper to Firestore during DOCX download:', error);
+          // Continue with DOCX generation even if saving fails
+        }
+        
+        // Generate and download DOCX
+        await generateDOCX(generatedPaper);
+        
+        // Track successful DOCX generation
+        analytics.trackEvent('docx_generated_successfully', {
+          questionCount: generatedPaper.questions.length,
+          hasAnswerKey: showAnswerKey
+        });
+        
+        // Show success message
+        alert('DOCX downloaded successfully! The paper has also been saved to your "My Papers" section.');
+        
+        // Notify parent component to refresh papers list
+        if (onPaperSaved) {
+          console.log('📄 PreviewScreen: Calling onPaperSaved callback after DOCX download');
+          onPaperSaved();
+        }
+        
+        // Re-enable button after a delay
+        setTimeout(() => {
+          setIsDownloadingDOCX(false);
+        }, 2000);
+        
+      } catch (err) {
+        console.error('DOCX generation failed:', err);
+        
+        // Track DOCX generation error
+        analytics.trackError('docx_generation_failed', err instanceof Error ? err.message : 'Unknown error');
+        
+        // Re-enable button immediately on error
+        setIsDownloadingDOCX(false);
+      }
+    };
+
+    setPendingDownload({ type: 'DOCX', action: downloadAction });
+    setShowCommunityPrompt(true);
+  };
+
+  const handleJoinCommunity = () => {
+    // Track community join
+    analytics.trackEvent('community_join_clicked', {
+      downloadType: pendingDownload?.type
+    });
+    
+    // Open WhatsApp community
+    window.open('https://chat.whatsapp.com/E3w6buYJIsrKX5Qfc4nUDb', '_blank');
+    
+    // Execute the pending download
+    if (pendingDownload) {
+      pendingDownload.action();
+    }
+    
+    // Close the prompt and reset pending download
+    setShowCommunityPrompt(false);
+    setPendingDownload(null);
+    // Note: Download states will be reset by the download action after delay
+  };
+
+  const handleJustDownload = () => {
+    // Execute the pending download
+    if (pendingDownload) {
+      pendingDownload.action();
+    }
+    
+    // Close the prompt and reset pending download
+    setShowCommunityPrompt(false);
+    setPendingDownload(null);
+    // Note: Download states will be reset by the download action after delay
+  };
+
+  const handleSavePaper = async () => {
+    if (!generatedPaper) {
+      return;
+    }
+    
+    
+    try {
+      setIsSavingPaper(true);
+      
+      // Track save event
+      analytics.trackEvent('paper_saved', {
+        questionCount: generatedPaper.questions.length,
+        hasAnswerKey: showAnswerKey
+      });
+
+      // Save to Firestore
+      await savePaperToFirestore('SAVE');
+      
+      // Show success message
+      alert('Paper saved successfully! You can find it in the "My Papers" section.');
+      
+      // Notify parent component to refresh papers list
+      if (onPaperSaved) {
+        console.log('📄 PreviewScreen: Calling onPaperSaved callback after save');
+        onPaperSaved();
+      }
+      
+    } catch (err) {
+      console.error('❌ Error saving paper:', err);
+      alert('Failed to save paper. Please try again.');
+    } finally {
+      setIsSavingPaper(false);
+    }
+  };
+
+  const handleQuestionDifficultyChange = async (questionId: string, difficulty: number, additionalDetails?: string, questionType?: string) => {
+    try {
+      
+      // Call backend API to update question difficulty
+      const apiBaseUrl = import.meta.env.DEV ? 'http://localhost:8080' : '';
+      const response = await fetch(`${apiBaseUrl}/api/update-question-difficulty`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          config: config,
+          questionId: questionId,
+          difficulty: difficulty,
+          additionalDetails: additionalDetails,
+          questionType: questionType
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update question');
+      }
+
+      const data = await response.json();
+      
+      
+      // Update the question in the state
+      setGeneratedPaper(prev => {
+        if (!prev) return prev;
+        
+        const updatedQuestions = prev.questions.map(q => 
+          q.id === questionId ? {
+            ...q,
+            question: data.question.question,
+            answer: data.question.answer,
+            options: data.question.options,
+            difficulty: difficulty,
+            isPlaceholder: false
+          } : q
+        );
+        
+        const updatedPaper = {
+          ...prev,
+          questions: updatedQuestions,
+          answerKey: updatedQuestions
+        };
+        
+        // Save the updated paper progress
+        saveCurrentPaperProgress(updatedPaper);
+        
+        return updatedPaper;
+      });
+    } catch (error) {
+      console.error('Error updating question difficulty:', error);
+      // Let the error propagate to QuestionPaper component for inline error handling
+      throw error;
+    }
+  };
+
+  const handleQuestionUpdate = (questionId: string, newQuestion: GeneratedQuestion) => {
+    setGeneratedPaper(prev => {
+      if (!prev) return prev;
+      
+      const updatedQuestions = prev.questions.map(q => 
+        q.id === questionId ? newQuestion : q
+      );
+      
+      const updatedPaper = {
+        ...prev,
+        questions: updatedQuestions,
+        answerKey: updatedQuestions
+      };
+      
+      // Save the updated paper progress
+      saveCurrentPaperProgress(updatedPaper);
+      
+      return updatedPaper;
+    });
+  };
+
+
+  // Show initial loading state only if no paper is generated yet
+  if (!generatedPaper && isGenerating) {
+    return (
+      <div className="min-h-screen p-4">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <button
+              onClick={onBack}
+              className="flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {openedFrom === 'papers' ? 'Back to Papers' : openedFrom === 'current-paper' ? 'Back to Dashboard' : 'Back to Form'}
+            </button>
+          </div>
+
+          {/* Enhanced Progress Component */}
+          <GenerationProgress
+            sectionProgress={sectionProgress}
+            generationStatus={generationStatus}
+            completedSections={completedSections}
+            currentGeneratingSection={currentGeneratingSection}
+            totalProgress={generationProgress}
+          />
+
+          {/* Blur Reveal Question Cards Preview */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Questions Being Generated</h3>
+            <div className="space-y-6">
+              {config.sections.map((section, sectionIndex) => (
+                <div key={sectionIndex} className="space-y-4">
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                      completedSections.includes(section.name) 
+                        ? 'bg-green-500 text-white' 
+                        : currentGeneratingSection === section.name
+                          ? 'bg-blue-500 text-white animate-pulse'
+                          : 'bg-gray-300 text-gray-600'
+                    }`}>
+                      {completedSections.includes(section.name) ? '✓' : sectionIndex + 1}
+                </div>
+                    <h4 className="text-lg font-medium text-gray-700">
+                      {section.name}
+                    </h4>
+                    {currentGeneratingSection === section.name && (
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  </div>
+                    )}
+                </div>
+
+                  <div className="grid gap-4">
+                    {Array.from({ length: section.questionCount + (section.optionalQuestions || 0) }, (_, questionIndex) => {
+                      const isCompleted = completedSections.includes(section.name);
+                      const isGenerating = currentGeneratingSection === section.name;
+                      
+                      return (
+                        <BlurRevealCard
+                          key={questionIndex}
+                          question={{
+                            id: `loading-${section.name}-${questionIndex + 1}`,
+                            question: 'Generating question...',
+                            answer: 'Generating answer...',
+                            marks: section.marksPerQuestion,
+                            section: section.name,
+                            type: section.name.toLowerCase().includes('mcq') ? 'mcq' : 'short',
+                            topics: Array.isArray(config.topics) ? config.topics : (config.topics ? [config.topics] : []),
+                            isGenerating: isGenerating,
+                            isPlaceholder: !isCompleted
+                          }}
+                          index={questionIndex}
+                          isGenerating={isGenerating}
+                          isCompleted={isCompleted}
+                          sectionName={section.name}
+                          revealProgress={isCompleted ? 100 : Math.random() * 40 + 30} // Random progress between 30-70% for generating
+                        />
+                      );
+                    })}
+                        </div>
+                      </div>
+              ))}
+                    </div>
+                        </div>
+                      </div>
+                    </div>
+    );
+  }
+
+  // Always show the question paper - no error screens
+  if (!generatedPaper) {
+    return (
+      <div className="min-h-screen p-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-8">
+                  <button
+                    onClick={onBack}
+              className="flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+              {openedFrom === 'papers' ? 'Back to Papers' : openedFrom === 'current-paper' ? 'Back to Dashboard' : 'Back to Form'}
+                  </button>
+                </div>
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-2">Preparing Question Paper</h2>
+            <p className="text-gray-600">Please wait while we set up your question paper...</p>
+              </div>
+        </div>
+      </div>
+    );
+  }
+
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar currentPage="current-paper" onNavigate={onNavigate} />
+      
+      <div className="max-w-6xl mx-auto p-4">
+          {/* Header */}
+        <div className="mb-8">
+                <button
+                  onClick={onBack}
+            className="flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  {openedFrom === 'papers' ? 'Back to Papers' : openedFrom === 'current-paper' ? 'Back to Dashboard' : 'Back to Form'}
+                </button>
+          
+          {/* Paper Title and Details */}
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+              {config.paperTitle || `${config.subject} Question Paper`}
+            </h1>
+            <div className="flex flex-wrap gap-6 text-sm text-gray-600">
+              <span><strong>Institution:</strong> {config.institutionName}</span>
+              <span><strong>Class:</strong> {config.className}</span>
+              <span><strong>Subject:</strong> {config.subject}</span>
+              <span><strong>Time:</strong> {config.totalTime}</span>
+            </div>
+          </div>
+
+          {/* Controls Section */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              
+              {/* Left Side - Answer Key Toggle */}
+              <div className="flex items-center">
+                <button
+                  onClick={() => setShowAnswerKey(!showAnswerKey)}
+                  className={`flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
+                    showAnswerKey 
+                      ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md' 
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:shadow-sm'
+                  }`}
+                >
+                  <Eye className="w-5 h-5 mr-3" />
+                  <span className="font-semibold">{showAnswerKey ? 'Hide' : 'Show'} Answer Key</span>
+                </button>
+              </div>
+
+              {/* Right Side - PDF Settings and Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                
+                {/* PDF Compression Settings */}
+                <div className="flex items-center bg-gray-50 rounded-lg px-4 py-3 min-w-0">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex-shrink-0">
+                      <span className="text-sm font-medium text-gray-700">PDF Quality:</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className={`text-xs px-2 py-1 rounded ${useCompressedPDF ? 'bg-blue-100 text-blue-700' : 'bg-gray-200 text-gray-600'}`}>
+                        {useCompressedPDF ? 'Compressed' : 'High Quality'}
+                      </span>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useCompressedPDF}
+                          onChange={(e) => setUseCompressedPDF(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={handleSavePaper}
+                    disabled={isSavingPaper}
+                    className="flex items-center px-5 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-sm hover:shadow-md"
+                  >
+                    <Save className="w-5 h-5 mr-2" />
+                    <span className="font-semibold">{isSavingPaper ? 'Saving...' : 'Save Paper'}</span>
+                  </button>
+
+                  <button
+                    onClick={handleDownloadPDF}
+                    disabled={isDownloadingPDF}
+                    className="flex items-center px-5 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-sm hover:shadow-md"
+                  >
+                    <Download className="w-5 h-5 mr-2" />
+                    <span className="font-semibold">{isDownloadingPDF ? 'Generating...' : 'Download PDF'}</span>
+                  </button>
+                    
+                  <button
+                    onClick={handleDownloadDOCX}
+                    disabled={isDownloadingDOCX}
+                    className="flex items-center px-5 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-sm hover:shadow-md"
+                  >
+                    <Download className="w-5 h-5 mr-2" />
+                    <span className="font-semibold">{isDownloadingDOCX ? 'Generating...' : 'Download DOCX'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+            </div>
+
+        {/* Question Paper */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <QuestionPaper 
+            paper={generatedPaper} 
+            showAnswerKey={showAnswerKey}
+            onQuestionUpdate={handleQuestionUpdate}
+            onQuestionDifficultyChange={handleQuestionDifficultyChange}
+          />
+        </div>
+
+      </div>
+
+      {/* Community Prompt Modal */}
+      {showCommunityPrompt && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                <Users className="w-8 h-8 text-blue-600" />
+            </div>
+
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Join Our Community!</h3>
+                <p className="text-gray-600 text-sm">
+                  Get updates, share feedback, and connect with other educators using our platform.
+                  </p>
+                </div>
+
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={handleJoinCommunity}
+                  className="flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Join Community & Download
+                </button>
+
+                <button
+                  onClick={handleJustDownload}
+                  className="flex items-center justify-center px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Just Download
+                </button>
+              </div>
+
+              <button
+                onClick={() => setShowCommunityPrompt(false)}
+                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PreviewScreen;    ) ;  
+ } ;  
+  
+ e x p o r t   d e f a u l t   P r e v i e w S c r e e n ;  
+ 

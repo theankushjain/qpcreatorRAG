@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO Configuration Script (Runs before other scripts) -->
+  <script>
+    // Check if we're on a production domain (only qpcreator.com)
+    (function () {
+      const hostname = window.location.hostname;
+      const isProduction = hostname === 'qpcreator.com' || hostname === 'www.qpcreator.com';
+
+      // Update robots meta tag based on environment
+      const robotsMeta = document.querySelector('meta[name="robots"]');
+      if (robotsMeta) {
+        if (isProduction) {
+          // Production: allow indexing
+          robotsMeta.setAttribute('content', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+        } else {
+          // Development/Staging: block indexing
+          robotsMeta.setAttribute('content', 'noindex, nofollow');
+        }
+      }
+
+      // Log for debugging (only in non-production)
+      if (!isProduction && window.location.hostname !== 'localhost') {
+        console.log('[SEO] Running on: ' + hostname + ' - SEO is DISABLED');
+      }
+    })();
+  </script>
+
+  <!-- Primary Meta Tags -->
+  <title>QPCREATOR - Free Online Question Paper Generator</title>
+  <meta name="title" content="Question Paper AI - Free Online Question Paper Generator with PDF Export" />
+  <meta name="description"
+    content="Create question papers online free with AI. Question paper AI tool generates custom MCQs, short & long answers with PDF export." />
+  <meta name="keywords"
+    content="question paper ai, question paper online, question paper ai pdf, question paper free, free question paper generator, question paper maker online, ai question paper generator, create question paper online free, question paper pdf generator, automated question paper ai, online test paper maker free, question paper generator with answers" />
+  <meta name="author" content="QP Creator" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="language" content="English" />
+  <meta name="revisit-after" content="7 days" />
+  <meta name="theme-color" content="#3B82F6" />
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://qpcreator.com/" />
+
+  <!-- Open Graph / Facebook Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://qpcreator.com/" />
+  <meta property="og:title" content="Question Paper AI - Free Online Question Paper Generator with PDF" />
+  <meta property="og:description"
+    content="Create question papers online free with AI. Question paper AI generates custom test papers with PDF export instantly. Free for teachers!" />
+  <meta property="og:image" content="https://qpcreator.com/logo.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="QP Creator - Question Paper AI" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://qpcreator.com/" />
+  <meta name="twitter:title" content="Question Paper AI - Free Online Question Paper Generator" />
+  <meta name="twitter:description"
+    content="Create question papers online free with AI. Question paper AI generates custom test papers with PDF export. Free for teachers!" />
+  <meta name="twitter:image" content="https://qpcreator.com/logo.jpg" />
+  <meta name="twitter:creator" content="@qpcreator" />
+
+  <!-- Additional SEO Meta Tags -->
+  <meta name="application-name" content="QP Creator" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QP Creator" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Preconnect for Performance -->
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3831093012776910"
+    crossorigin="anonymous"></script>
+
+  <!-- Structured Data (JSON-LD) for Rich Snippets -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "QP Creator - Question Paper AI",
+      "alternateName": "Question Paper AI",
+      "applicationCategory": "EducationalApplication",
+      "description": "Free online question paper AI tool for teachers. Create question papers online with AI, generate custom MCQs, short answers, and long questions. Export question papers as PDF free. No signup required.",
+      "url": "https://qpcreator.com",
+      "operatingSystem": "Web Browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "ratingCount": "1250"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "QP Creator",
+        "url": "https://qpcreator.com"
+      },
+      "featureList": [
+        "Question paper AI generation",
+        "Create question papers online free",
+        "Question paper PDF export",
+        "Free question paper generator",
+        "Multiple question types (MCQ, Short Answer, Long Answer)",
+        "Customizable difficulty levels",
+        "Automatic answer key generation",
+        "CBSE, ICSE, and state board compatible",
+        "Export to PDF and DOCX formats",
+        "Real-time paper preview",
+        "No signup required for basic use"
+      ]
+    }
+    </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "QP Creator - Question Paper AI",
+      "alternateName": "Question Paper AI",
+      "url": "https://qpcreator.com",
+      "logo": "https://qpcreator.com/logo.jpg",
+      "description": "Leading free online question paper AI platform. Create question papers online with AI, generate test papers free with PDF export for educators worldwide.",
+      "sameAs": [
+        "https://twitter.com/qpcreator",
+        "https://www.linkedin.com/company/qpcreator"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "Customer Support",
+        "email": "support@qpcreator.com"
+      }
+    }
+    </script>
+
+  <!-- FAQ Schema for AI Search Engines -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is QP Creator free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, QP Creator is 100% free forever for teachers and educators to create question papers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to sign up to create a question paper?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, you can generate question papers and preview them without signing up. Sign-up is only required to save your papers or export them to PDF/DOCX."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What question types are supported by the AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The AI supports Multiple Choice Questions (MCQs), Short Answer Questions, Long Answer Questions, and Competency-based questions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export the question papers to PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, every generated question paper can be exported as a professional PDF or DOCX file with an automated answer key."
+          }
+        }
+      ]
+    }
+    </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "QP Creator",
+      "url": "https://qpcreator.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://qpcreator.com/blog?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+  <!-- HowTo Schema for AI Search Engines -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "How to Create a Question Paper with AI",
+      "description": "Generate professional question papers for exams and tests in three simple steps using our AI-powered tool.",
+      "totalTime": "PT2M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Enter Paper Details",
+          "text": "Input your subject, class, maximum marks, and time duration for the question paper.",
+          "url": "https://qpcreator.com/create"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Configure Question Structure",
+          "text": "Select the number of MCQs, short answers, and long questions you need. Set your preferred difficulty level.",
+          "url": "https://qpcreator.com/create"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Generate and Export",
+          "text": "Click generate to create your paper with AI. Review the questions and export as a professional PDF or DOCX file instantly.",
+          "url": "https://qpcreator.com/create"
+        }
+      ]
+    }
+    </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Question Paper AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Question Paper AI is a free online tool that uses artificial intelligence to generate customized question papers for teachers and educators. Create question papers online with AI, include MCQs, short answers, and long questions with automatic answer keys and PDF export."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the question paper generator free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! QP Creator offers free question paper generation online. You can create question papers free with limited daily usage. For unlimited access, users can add their own API keys. No credit card required for basic use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export question papers as PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, you can export your AI-generated question papers to PDF format free. QP Creator also supports DOCX (Word) format export. Question paper AI PDF generation includes proper formatting and answer keys."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I create a question paper online with AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To create question papers online: 1) Select your subject and class, 2) Choose topics, 3) Configure question types (MCQ, short, long), 4) Set difficulty level, 5) Click generate. Question paper AI creates your custom paper in seconds with answers and PDF export ready."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What question types can Question Paper AI generate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Question Paper AI supports multiple types: Multiple Choice Questions (MCQs), Short Answer Questions, Long Answer Questions, Fill in the Blanks, and True/False questions. All questions come with automatic answer keys and can be exported as PDF free."
+          }
+        }
+      ]
+    }
+    </script>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3831093012776910"
+    crossorigin="anonymous"></script>
+
+  <style>
+    /* Inline shimmer skeleton to show immediately */
+    #initial-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffffff 0%, #EFF6FF 50%, #E0E7FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.3s ease-out;
+      overflow: hidden;
+    }
+
+    #initial-loader.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Shimmer animation */
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg,
+          #f0f0f0 0%,
+          #e0e0e0 20%,
+          #f0f0f0 40%,
+          #f0f0f0 100%);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+      border-radius: 8px;
+    }
+
+    .loader-container {
+      width: 90%;
+      max-width: 1200px;
+      background: white;
+      border-radius: 24px;
+      padding: 48px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .loader-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .loader-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+    }
+
+    .loader-title {
+      width: 200px;
+      height: 32px;
+    }
+
+    .loader-subtitle {
+      width: 300px;
+      height: 20px;
+      margin-bottom: 24px;
+    }
+
+    .loader-button {
+      width: 100%;
+      height: 56px;
+      margin-bottom: 16px;
+    }
+
+    .loader-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .loader-line {
+      flex: 1;
+      height: 1px;
+    }
+
+    .loader-text-small {
+      width: 40px;
+      height: 16px;
+    }
+
+    .loader-form-field {
+      width: 100%;
+      height: 48px;
+      margin-bottom: 16px;
+    }
+
+    .loader-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .loader-card {
+      height: 120px;
+    }
+
+    @media (max-width: 768px) {
+      .loader-container {
+        padding: 24px;
+      }
+
+      .loader-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="initial-loader">
+    <div class="loader-container">
+      <!-- Header -->
+      <div class="loader-header">
+        <div class="shimmer loader-icon"></div>
+        <div class="shimmer loader-title"></div>
+      </div>
+
+      <!-- Subtitle -->
+      <div class="shimmer loader-subtitle"></div>
+
+      <!-- Google button -->
+      <div class="shimmer loader-button"></div>
+
+      <!-- Divider -->
+      <div class="loader-divider">
+        <div class="shimmer loader-line"></div>
+        <div class="shimmer loader-text-small"></div>
+        <div class="shimmer loader-line"></div>
+      </div>
+
+      <!-- Form fields -->
+      <div class="shimmer loader-form-field"></div>
+      <div class="shimmer loader-form-field"></div>
+      <div class="shimmer loader-button"></div>
+
+      <!-- Feature cards -->
+      <div class="loader-grid">
+        <div class="shimmer loader-card"></div>
+        <div class="shimmer loader-card"></div>
+        <div class="shimmer loader-card"></div>
+      </div>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script>
+    // Suppress harmless Firebase Auth COOP warnings in console
+    // These warnings don't affect functionality - Firebase Auth works fine despite them
+    const originalWarn = console.warn;
+    console.warn = function (...args) {
+      const message = args[0]?.toString() || '';
+      // Filter out COOP warnings from Firebase Auth
+      if (message.includes('Cross-Origin-Opener-Policy') ||
+        message.includes('window.closed')) {
+        return; // Silently ignore
+      }
+      originalWarn.apply(console, args);
+    };
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

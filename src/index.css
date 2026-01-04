@@ -1,0 +1,809 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes progress {
+  0% { width: 0%; }
+  100% { width: 95%; }
+}
+
+.progress-animation {
+  animation: progress linear forwards;
+}
+
+/* Ensure progress bar animations work with dynamic durations */
+.progress-bar-dynamic {
+  animation-name: progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
+}
+
+/* Blur Reveal Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes blurReveal {
+  0% { 
+    filter: blur(20px); 
+    opacity: 0.3; 
+    transform: scale(0.95); 
+  }
+  50% { 
+    filter: blur(10px); 
+    opacity: 0.6; 
+    transform: scale(0.98); 
+  }
+  100% { 
+    filter: blur(0px); 
+    opacity: 1; 
+    transform: scale(1); 
+  }
+}
+
+@keyframes contentGlow {
+  0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.6); }
+}
+
+@keyframes blurFlash {
+  0%, 100% { 
+    filter: blur(60px); 
+    opacity: 0.1; 
+  }
+  50% { 
+    filter: blur(45px); 
+    opacity: 0.3; 
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.animate-blurReveal {
+  animation: blurReveal 2s ease-out forwards;
+}
+
+.animate-contentGlow {
+  animation: contentGlow 2s ease-in-out infinite;
+}
+
+.animate-blurFlash {
+  animation: blurFlash 2s ease-in-out infinite;
+}
+
+/* Custom Dropdown Animations */
+@keyframes slideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out forwards;
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.3s ease-out forwards;
+}
+
+/* Dropdown hover effects */
+.dropdown-container button:hover {
+  transform: translateY(-1px);
+}
+
+.dropdown-container button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Ad container animations */
+@keyframes adFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-adFadeIn {
+  animation: adFadeIn 0.6s ease-out forwards;
+}
+
+/* Loading spinner responsive improvements */
+@media (max-width: 640px) {
+  .animate-adFadeIn {
+    animation: adFadeIn 0.4s ease-out forwards;
+  }
+}
+
+/* Ad container improvements */
+.ad-container {
+  transition: all 0.3s ease-in-out;
+}
+
+.ad-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Question update animations */
+@keyframes questionUpdate {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.question-updating {
+  animation: questionUpdate 0.6s ease-in-out;
+}
+
+/* Button hover animations */
+.difficulty-button {
+  transition: all 0.2s ease-in-out;
+  transform: translateY(0);
+}
+
+.difficulty-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.difficulty-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Mobile dropdown scrolling improvements */
+div[data-dropdown-list="true"],
+div.dropdown-scroll {
+  -webkit-overflow-scrolling: touch !important;
+  scroll-behavior: smooth !important;
+  overscroll-behavior: contain !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  -webkit-transform: translateZ(0) !important;
+  transform: translateZ(0) !important;
+  max-height: 180px !important; /* Show exactly 3-4 options at once on ALL screens */
+  overflow-y: auto !important;
+  height: auto !important;
+  /* iOS Safari specific fixes */
+  -webkit-overflow-scrolling: touch !important;
+  -webkit-transform: translate3d(0, 0, 0) !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+/* Extra small mobile screens - same as desktop */
+@media (max-width: 640px) {
+  div[data-dropdown-list="true"],
+  div.dropdown-scroll {
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+}
+
+/* Very small mobile screens - same as desktop */
+@media (max-width: 480px) {
+  div[data-dropdown-list="true"],
+  div.dropdown-scroll {
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+}
+
+.dropdown-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dropdown-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdown-scroll::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 2px;
+}
+
+.dropdown-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.7);
+}
+
+/* Difficulty Slider Styling - Small Version */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-track {
+  background: linear-gradient(to right, #ef4444 0%, #f97316 25%, #eab308 50%, #22c55e 75%, #3b82f6 100%);
+  height: 4px;
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+input[type="range"]::-moz-range-track {
+  background: linear-gradient(to right, #ef4444 0%, #f97316 25%, #eab308 50%, #22c55e 75%, #3b82f6 100%);
+  height: 4px;
+  border-radius: 2px;
+  border: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Mobile touch improvements */
+@media (max-width: 767px) {
+  .dropdown-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
+    max-height: 180px !important; /* Match desktop - exactly 4 options */
+    overflow-y: scroll !important; /* Force scrollbar */
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    -webkit-transform: translateZ(0) !important;
+    transform: translateZ(0) !important;
+    will-change: scroll-position !important;
+  }
+  
+  /* Keep same button height as desktop for consistency */
+  .dropdown-scroll button {
+    touch-action: manipulation;
+  }
+}
+
+/* Additional mobile dropdown fixes */
+@media (max-width: 767px) {
+  .dropdown-scroll {
+    position: relative;
+    z-index: 50;
+    transform: translateZ(0); /* Force hardware acceleration */
+    will-change: scroll-position;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Prevent horizontal overflow on mobile */
+@media (max-width: 767px) {
+  body {
+    overflow-x: hidden;
+  }
+  
+  .overflow-x-hidden {
+    overflow-x: hidden !important;
+  }
+  
+  /* Ensure tables don't cause overflow */
+  table {
+    table-layout: fixed;
+    word-wrap: break-word;
+  }
+  
+  /* Break long words */
+  .break-words {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  /* Specific fix for Time Duration dropdown */
+  .dropdown-scroll {
+    max-height: 180px !important; /* Exactly 3-4 options */
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    touch-action: pan-y !important;
+    -webkit-transform: translateZ(0) !important;
+    transform: translateZ(0) !important;
+  }
+  
+  /* Extra specific fix for Time Duration dropdown */
+  .time-duration-dropdown .dropdown-scroll {
+    max-height: 180px !important; /* Exactly 3-4 options */
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    position: relative !important;
+    z-index: 50 !important;
+    touch-action: pan-y !important;
+    -webkit-transform: translateZ(0) !important;
+    transform: translateZ(0) !important;
+  }
+  
+  /* Prevent page scroll when dropdown is open */
+  body.dropdown-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+  }
+  
+  /* Specific fix for Time Duration dropdown scroll position */
+  .time-duration-dropdown {
+    position: relative !important;
+  }
+  
+  .time-duration-dropdown .dropdown-scroll {
+    position: relative !important;
+    z-index: 100 !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  
+  /* Fix vertical spacing issues below 768px */
+  @media (max-width: 767px) {
+    .configure-sections-header {
+      margin-bottom: 1rem !important;
+    }
+    
+    .configure-sections-icon {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+    
+    /* Additional mobile dropdown positioning fixes */
+    .dropdown-scroll {
+      /* Ensure dropdown doesn't get cut off at bottom of screen */
+      max-height: calc(100vh - 200px) !important;
+      /* Better touch scrolling on small screens */
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+    }
+    
+    .configure-sections-description {
+      margin-bottom: 0.5rem !important;
+    }
+    
+    .configure-sections-title {
+      font-size: 1.125rem !important;
+      margin-bottom: 0.25rem !important;
+    }
+    
+    .configure-sections-subtitle {
+      font-size: 0.875rem !important;
+    }
+    
+    .section-card {
+      padding: 1rem !important;
+    }
+    
+    .section-card-header {
+      margin-bottom: 0.75rem !important;
+    }
+    
+    .section-card-title {
+      font-size: 0.875rem !important;
+    }
+    
+    /* Fix dropdown container gap */
+    .dropdown-container {
+      display: inline-block !important;
+      width: 100% !important;
+      position: relative !important;
+    }
+    
+    /* Only apply the positioning fix to dropdown menus, not buttons */
+    .dropdown-container .absolute:not(button) {
+      position: absolute !important;
+      top: calc(100% + 2px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin-top: 0 !important;
+    }
+    
+    /* Ensure dropdown buttons stay inside their containers */
+    .dropdown-container button.absolute {
+      position: absolute !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      right: 0.5rem !important;
+    }
+  }
+  
+  /* Fix horizontal overflow below 400px */
+  @media (max-width: 399px) {
+    .form-wizard-container {
+      padding: 0.5rem !important;
+    }
+    
+    .form-wizard-content {
+      max-width: 100% !important;
+      margin: 0 !important;
+    }
+    
+    .section-card {
+      padding: 0.75rem !important;
+      margin: 0 !important;
+    }
+    
+    .section-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.75rem !important;
+    }
+    
+    .form-input {
+      font-size: 0.875rem !important;
+      padding: 0.5rem !important;
+    }
+    
+    .form-label {
+      font-size: 0.75rem !important;
+      margin-bottom: 0.25rem !important;
+    }
+  }
+}
+
+/* Math expression styling */
+.math-inline {
+  display: inline;
+  font-style: italic;
+}
+
+.math-fraction {
+  display: inline-block;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.math-numerator {
+  display: block;
+  border-bottom: 1px solid #000;
+  padding-bottom: 1px;
+  margin-bottom: 1px;
+}
+
+.math-denominator {
+  display: block;
+  padding-top: 1px;
+}
+
+.math-sqrt {
+  position: relative;
+  display: inline-block;
+}
+
+.math-sqrt::before {
+  content: '√';
+  font-size: 1.2em;
+  vertical-align: middle;
+}
+
+.math-radicand {
+  border-top: 1px solid #000;
+  padding-left: 0.2em;
+}
+
+.math-nth-root {
+  position: relative;
+  display: inline-block;
+}
+
+.math-index {
+  position: absolute;
+  top: -0.5em;
+  left: -0.3em;
+  font-size: 0.8em;
+}
+
+.math-display {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+  padding: 0.5em;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+/* Animation delay utilities for staggered animations */
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+
+.animation-delay-400 {
+  animation-delay: 0.4s;
+}
+
+.animation-delay-600 {
+  animation-delay: 0.6s;
+}
+
+.animation-delay-800 {
+  animation-delay: 0.8s;
+}
+
+.animation-delay-1000 {
+  animation-delay: 1s;
+}
+
+.animation-delay-1200 {
+  animation-delay: 1.2s;
+}
+
+.animation-delay-1400 {
+  animation-delay: 1.4s;
+}
+
+/* Answer Formatting Styles */
+.answer-step {
+  margin-bottom: 0.75rem;
+  padding-left: 0.5rem;
+  line-height: 1.6;
+}
+
+.answer-paragraph {
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+}
+
+.answer-step:first-child,
+.answer-paragraph:first-child {
+  margin-top: 0;
+}
+
+.answer-step:last-child,
+.answer-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* Python Code Formatting Styles */
+.python-code-block {
+  background-color: #f7f7f9;
+  border: 2px solid #e1e4e8;
+  border-left: 4px solid #0366d6;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  overflow-x: auto;
+  font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 0.875em;
+  line-height: 1.6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.python-code-block pre {
+  margin: 0;
+  white-space: pre !important;
+  word-wrap: normal;
+  color: #24292e;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+}
+
+.python-code-block code {
+  background: none;
+  padding: 0;
+  border: none;
+  color: inherit;
+  font-size: inherit;
+  display: block;
+  white-space: pre !important;
+  word-wrap: normal;
+  overflow-x: visible;
+}
+
+.inline-code {
+  background-color: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 0.875em;
+  color: #d73a49;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.python-keyword {
+  color: #0366d6;
+  font-weight: 600;
+}
+
+/* Print/PDF specific styles for code blocks */
+@media print {
+  .python-code-block {
+    background-color: #f7f7f9 !important;
+    border: 2px solid #d0d7de !important;
+    border-left: 4px solid #0366d6 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    padding: 14px 18px !important;
+    margin: 12px 0 !important;
+  }
+  
+  .python-code-block pre {
+    white-space: pre !important;
+    font-family: 'Consolas', 'Courier New', monospace !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+  }
+  
+  .inline-code {
+    background-color: #f6f8fa !important;
+    border: 1px solid #d0d7de !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    padding: 2px 7px !important;
+  }
+  
+  /* Ensure question text with code doesn't break awkwardly */
+  .text-gray-900, .text-blue-700 {
+    page-break-inside: avoid !important;
+  }
+}
+
+/* Markdown Content Styling */
+.markdown-content {
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.markdown-content ul {
+  list-style-position: inside;
+  padding-left: 1.5rem;
+}
+
+.markdown-content ol {
+  list-style-position: inside;
+  padding-left: 1.5rem;
+}
+
+.markdown-content li {
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+.markdown-content pre {
+  background-color: #1f2937;
+  color: #f3f4f6;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  line-height: 1.5;
+  font-size: 0.875rem;
+  margin: 1.5rem 0;
+}
+
+.markdown-content code {
+  font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+.markdown-content pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.markdown-content blockquote {
+  border-left: 4px solid #3b82f6;
+  padding-left: 1.5rem;
+  margin: 1.5rem 0;
+  color: #4b5563;
+  font-style: italic;
+  background-color: #f9fafb;
+  padding: 1rem;
+  border-radius: 0.375rem;
+}
+
+.markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+  border: 1px solid #e5e7eb;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.markdown-content th {
+  background-color: #f3f4f6;
+  font-weight: 600;
+  color: #111827;
+}
+
+.markdown-content a {
+  color: #2563eb;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.markdown-content a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.markdown-content strong {
+  font-weight: 700;
+  color: #111827;
+}
+
+.markdown-content em {
+  font-style: italic;
+  color: #374151;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}

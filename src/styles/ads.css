@@ -1,0 +1,284 @@
+/* Ad Container Styling - Production & Development */
+
+/* General Ad Container */
+.ad-container {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background-color: #fafafa;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.ad-container:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+
+/* Advertisement Label */
+.advertisement-label {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+/* AdSense Script */
+.adsbygoogle {
+  display: block !important;
+}
+
+/* Leaderboard Ad Wrapper */
+.ad-leaderboard-wrapper {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+}
+
+.ad-leaderboard-wrapper .ad-container {
+  width: 100%;
+  max-width: 970px;
+}
+
+/* Sidebar Ad Wrapper */
+.ad-sidebar-wrapper {
+  width: 100%;
+  max-width: 336px;
+}
+
+@media (min-width: 1024px) {
+  .ad-sidebar-wrapper {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Inline Ad Wrapper */
+.ad-inline-wrapper {
+  margin: 2rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ad-inline-wrapper .ad-container {
+  display: flex;
+  justify-content: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .ad-container {
+    margin: 1rem 0;
+    padding: 0.75rem;
+  }
+
+  .ad-leaderboard-wrapper {
+    margin: 1rem 0;
+    padding: 0.75rem 0;
+  }
+
+  .ad-sidebar-wrapper {
+    max-width: 100%;
+    margin: 1rem 0;
+    position: static !important;
+  }
+
+  .ad-inline-wrapper {
+    margin: 1.5rem 0;
+    padding: 0.75rem 0;
+  }
+
+  /* Stack ads vertically on mobile */
+  .ad-leaderboard-wrapper .ad-container,
+  .ad-inline-wrapper .ad-container {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Tablet Responsive */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .ad-sidebar-wrapper {
+    max-width: 100%;
+    margin: 1rem 0;
+    position: static !important;
+  }
+}
+
+/* Dark Mode Support (if implemented) */
+@media (prefers-color-scheme: dark) {
+  .ad-container {
+    background-color: #1f2937;
+    border-color: #374151;
+  }
+
+  .ad-container:hover {
+    border-color: #4b5563;
+  }
+
+  .advertisement-label {
+    color: #6b7280;
+  }
+}
+
+/* Print Styles - Hide ads when printing */
+@media print {
+  .ad-container,
+  .ad-leaderboard-wrapper,
+  .ad-sidebar-wrapper,
+  .ad-inline-wrapper {
+    display: none !important;
+  }
+}
+
+/* Loading State */
+.ad-loading {
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 50%,
+    #f3f4f6 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Accessibility */
+.ad-container {
+  /* Ensure adequate contrast */
+  color: #111827;
+}
+
+/* Ensure ads don't break layout */
+.adsbygoogle {
+  overflow: hidden;
+}
+
+/* Section break styling */
+.ad-section-break {
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  margin: 2rem 0;
+  padding: 1rem 0;
+}
+
+/* Ad block styling for between-content placement */
+.ad-between-content {
+  margin: 2rem 0;
+  padding: 1rem 0;
+  background-color: #fafafa;
+  border-radius: 0.5rem;
+}
+
+/* Center alignment for leaderboard ads */
+.ad-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Float wrapper for inline ads in text */
+.ad-float-right {
+  float: right;
+  margin: 0 0 1rem 1rem;
+  max-width: 336px;
+}
+
+@media (max-width: 768px) {
+  .ad-float-right {
+    float: none;
+    margin: 1rem 0;
+    max-width: 100%;
+  }
+}
+
+/* Ensure minimum spacing around ads */
+.ad-spacing {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Ad placeholder styling (development only) */
+.ad-placeholder {
+  background-color: #dbeafe;
+  border: 2px solid #3b82f6;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.ad-placeholder p {
+  margin: 0.25rem 0;
+  color: #1e40af;
+  font-size: 0.875rem;
+}
+
+.ad-placeholder p.primary {
+  font-weight: 600;
+  font-size: 0.938rem;
+}
+
+/* Responsive grid adjustments */
+@media (min-width: 1024px) {
+  /* Blog sidebar layout */
+  .blog-with-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 336px;
+    gap: 2rem;
+  }
+
+  .blog-with-sidebar .ad-sidebar-wrapper {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+}
+
+/* Animation for ad loading */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ad-container {
+  animation: fadeIn 0.3s ease-in;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .ad-container {
+    border-width: 2px;
+  }
+
+  .advertisement-label {
+    font-weight: 700;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .ad-container {
+    animation: none;
+  }
+
+  .ad-loading {
+    animation: none;
+    background: #f3f4f6;
+  }
+}

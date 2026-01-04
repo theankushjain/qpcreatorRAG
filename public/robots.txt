@@ -1,0 +1,39 @@
+# robots.txt for qpcreator.com
+# AI Question Paper Generator
+#
+# NOTE: This file is for production domain (qpcreator.com) only
+# For development/staging environments, robots.txt is dynamically served by the backend
+# to disallow all search engine crawlers
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /*.json$
+
+# Allow all major search engine bots
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-Mobile
+User-agent: Bingbot
+User-agent: Slurp
+User-agent: DuckDuckBot
+User-agent: Baiduspider
+User-agent: YandexBot
+Allow: /
+
+# AI and LLM crawlers (for GEO - Generative Engine Optimization)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: CCBot
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: PerplexityBot
+User-agent: Bytespider
+Allow: /
+
+# Sitemap location
+Sitemap: https://qpcreator.com/sitemap.xml
+
+# Crawl-delay (optional, helps prevent server overload)
+Crawl-delay: 1

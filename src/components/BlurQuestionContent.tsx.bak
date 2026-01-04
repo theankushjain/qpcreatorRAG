@@ -1,0 +1,349 @@
+import React, { useState, useEffect } from 'react';
+import { GeneratedQuestion } from '../types';
+import { RefreshCw, Loader2 } from 'lucide-react';
+
+interface BlurQuestionContentProps {
+  question: GeneratedQuestion;
+  isGenerating: boolean;
+  isPlaceholder: boolean;
+  hasError: boolean;
+  showAnswerKey: boolean;
+  onQuestionRegeneration?: (questionId: string, difficulty: number, additionalDetails?: string, setDifficulty?: (difficulty: number) => void) => void;
+  onQuestionDifficultyChange?: (questionId: string, difficulty: number) => Promise<void>;
+}
+
+const BlurQuestionContent: React.FC<BlurQuestionContentProps> = ({
+  question,
+  isGenerating,
+  isPlaceholder,
+  hasError,
+  showAnswerKey,
+  onQuestionRegeneration,
+  onQuestionDifficultyChange
+}) => {
+  const [animationPhase, setAnimationPhase] = useState<'hidden' | 'blurring' | 'revealing' | 'complete'>('hidden');
+  const [localRevealProgress, setLocalRevealProgress] = useState(0);
+  const [currentPhase, setCurrentPhase] = useState<string>('');
+  const [currentSubPhase, setCurrentSubPhase] = useState<string>('');
+  const [phaseProgress, setPhaseProgress] = useState(0);
+  const [isRegeneration, setIsRegeneration] = useState(false);
+
+  // Phases for both initial generation and regeneration
+  const phases = [
+    {
+      main: "Analyzing question parameters...",
+      subPhases: [
+        "Reading subject context",
+        "Analyzing topic requirements",
+        "Setting up parameters"
+      ]
+    },
+    {
+      main: "Setting up question format...",
+      subPhases: [
+        "Determining question type",
+        "Preparing template",
+        "Configuring format"
+      ]
+    },
+    {
+      main: "Generating question content...",
+      subPhases: [
+        "Creating question stem",
+        "Formulating content",
+        "Validating structure"
+      ]
+    },
+    {
+      main: "Preparing answer key...",
+      subPhases: [
+        "Generating correct answer",
+        "Validating solution",
+        "Formatting answer"
+      ]
+    },
+    {
+      main: "Finalizing question...",
+      subPhases: [
+        "Running final checks",
+        "Formatting content",
+        "Ready for display"
+      ]
+    }
+  ];
+
+  // Reset regeneration flag when question changes
+  useEffect(() => {
+    setIsRegeneration(false);
+  }, [question.id]);
+
+  useEffect(() => {
+    if (isGenerating) {
+      setPhaseProgress(0);
+      setCurrentPhase(phases[0].main);
+      setCurrentSubPhase(phases[0].subPhases[0]);
+      simulateProgress();
+    }
+  }, [isGenerating, isRegeneration]);
+
+  const simulateProgress = () => {
+    let phaseIndex = 0;
+    let subPhaseIndex = 0;
+    let progress = 0;
+    
+    const interval = setInterval(() => {
+      progress += 1;
+      
+      if (progress >= 100) {
+        progress = 0;
+        subPhaseIndex++;
+        
+        if (subPhaseIndex >= phases[phaseIndex].subPhases.length) {
+          subPhaseIndex = 0;
+          phaseIndex++;
+          
+          if (phaseIndex >= phases.length) {
+            clearInterval(interval);
+            return;
+          }
+          
+          setCurrentPhase(phases[phaseIndex].main);
+        }
+        
+        setCurrentSubPhase(phases[phaseIndex].subPhases[subPhaseIndex]);
+      }
+      
+      setPhaseProgress(progress);
+    }, 50);
+
+    return () => clearInterval(interval);
+  };
+
+  useEffect(() => {
+    const hasValidQuestion = question.question && 
+      question.question.trim().length > 0 && 
+      !question.question.includes('Generating') && 
+      !question.question.includes('Regenerating') &&
+      !question.question.includes('not available') &&
+      !question.question.includes('could not be generated') &&
+      !question.question.includes('Question content will be generated');
+
+    if (hasValidQuestion && !hasError) {
+      setAnimationPhase('complete');
+      setLocalRevealProgress(100);
+      return;
+    }
+
+    if ((isGenerating || isPlaceholder) && !hasError) {
+      setAnimationPhase('blurring');
+      const interval = setInterval(() => {
+        setLocalRevealProgress(prev => {
+          const newProgress = prev + Math.random() * 15 + 5;
+          if (newProgress >= 100) {
+            setAnimationPhase('revealing');
+            clearInterval(interval);
+            return 100;
+          }
+          return newProgress;
+        });
+      }, 200 + Math.random() * 300);
+
+      return () => clearInterval(interval);
+    } else if (!isGenerating && !isPlaceholder && !hasError) {
+      setAnimationPhase('complete');
+      setLocalRevealProgress(100);
+    }
+  }, [isGenerating, isPlaceholder, hasError, question.id, question.question]);
+
+  // Skeleton loading component
+  const LoadingSkeleton = ({ type }: { type: 'mcq' | 'short' | 'long' | 'competency' | 'assertion-reason' }) => {
+    const pulseClass = 'animate-pulse bg-gray-200 rounded';
+    
+    switch (type) {
+      case 'mcq':
+        return (
+          <div className="space-y-4">
+            <div className={`${pulseClass} h-4 w-full`} />
+            <div className="space-y-2 mt-3">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="flex items-center space-x-2">
+                  <div className={`${pulseClass} h-4 w-4 rounded-full`} />
+                  <div className={`${pulseClass} h-4 w-3/4`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'competency':
+        return (
+          <div className="space-y-4">
+            <div className={`${pulseClass} h-20 w-full`} />
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="space-y-1">
+                  <div className={`${pulseClass} h-4 w-1/6`} />
+                  <div className={`${pulseClass} h-4 w-5/6`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'assertion-reason':
+        return (
+          <div className="space-y-4">
+            <div>
+              <div className={`${pulseClass} h-4 w-1/4 mb-2`} />
+              <div className={`${pulseClass} h-4 w-full`} />
+            </div>
+            <div>
+              <div className={`${pulseClass} h-4 w-1/4 mb-2`} />
+              <div className={`${pulseClass} h-4 w-full`} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="flex items-center space-x-2">
+                  <div className={`${pulseClass} h-4 w-4 rounded-full`} />
+                  <div className={`${pulseClass} h-4 w-16`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'short':
+        return (
+          <div className="space-y-2">
+            <div className={`${pulseClass} h-4 w-full`} />
+            <div className={`${pulseClass} h-4 w-5/6`} />
+            <div className={`${pulseClass} h-4 w-4/6`} />
+          </div>
+        );
+      
+      case 'long':
+        return (
+          <div className="space-y-2">
+            <div className={`${pulseClass} h-4 w-full`} />
+            <div className={`${pulseClass} h-4 w-5/6`} />
+            <div className={`${pulseClass} h-4 w-full`} />
+            <div className={`${pulseClass} h-4 w-4/6`} />
+            <div className={`${pulseClass} h-4 w-3/4`} />
+          </div>
+        );
+    }
+  };
+
+  // Show generation/regeneration status with detailed progress
+  if (isGenerating) {
+    return (
+      <div className="space-y-4">
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-center space-x-3">
+            <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+            <div>
+              <h3 className="text-xl font-semibold text-blue-700">
+                {isRegeneration ? "Question is being regenerated..." : "Generating Question..."}
+              </h3>
+              <p className="text-blue-600 mt-2">{currentPhase}</p>
+              <p className="text-sm text-blue-500 mt-1">{currentSubPhase}</p>
+            </div>
+          </div>
+          
+          {/* Progress bar */}
+          <div className="w-full bg-blue-100 rounded-full h-2.5 mt-4">
+            <div 
+              className="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+              style={{ width: `${phaseProgress}%` }}
+            />
+          </div>
+          
+          <div className="mt-6">
+            <LoadingSkeleton type={question.type || 'short'} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show regeneration option for failed questions
+  if ((question.question?.includes('not available') || question.question?.includes('could not be generated') || 
+      (isPlaceholder && !isGenerating)) && 
+      !question.question?.includes('Generating') && 
+      !question.question?.includes('Regenerating')) {
+    return (
+      <div className="text-center py-4">
+        <div className="bg-yellow-100 border border-yellow-300 rounded-lg p-4">
+          <div className="flex items-center justify-center mb-2">
+            <RefreshCw className="w-5 h-5 text-yellow-600 mr-2" />
+            <span className="text-yellow-800 font-medium text-sm sm:text-base">
+              Question Could Not Be Generated
+            </span>
+          </div>
+          <p className="text-yellow-700 text-xs sm:text-sm mb-3">
+            This question failed to generate. You can try again by clicking the "Regenerate Question" button below.
+          </p>
+          {onQuestionRegeneration && (
+            <button
+              onClick={() => {
+                setIsRegeneration(true);
+                onQuestionRegeneration(question.id, 5, undefined, undefined);
+              }}
+              className="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors text-sm font-medium flex items-center mx-auto"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Regenerate Question
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (hasError) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="text-red-800 font-medium mb-2">Error Generating Question</div>
+        <p className="text-red-600 text-sm">
+          An error occurred while generating this question. Please try regenerating.
+        </p>
+      </div>
+    );
+  }
+
+  // Render actual question content
+  return (
+    <div
+      className="transition-all duration-500 ease-in-out"
+      style={{
+        filter: `blur(${Math.max(0, 60 - (localRevealProgress / 100) * 60)}px)`,
+        opacity: Math.max(0.1, 0.1 + (localRevealProgress / 100) * 0.9)
+      }}
+    >
+      <div className="prose prose-sm max-w-none">
+        <div dangerouslySetInnerHTML={{ __html: question.question || '' }} />
+        
+        {question.options && question.options.length > 0 && (
+          <div className="mt-4 space-y-2">
+            {question.options.map((option, index) => (
+              <div key={index} className="flex items-start">
+                <span className="font-medium mr-2">{String.fromCharCode(65 + index)}.</span>
+                <div dangerouslySetInnerHTML={{ __html: option }} />
+              </div>
+            ))}
+          </div>
+        )}
+        
+        {showAnswerKey && question.answer && (
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="font-medium text-green-700">Answer:</div>
+            <div dangerouslySetInnerHTML={{ __html: question.answer }} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BlurQuestionContent;

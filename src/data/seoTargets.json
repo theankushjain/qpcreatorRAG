@@ -1,0 +1,78 @@
+{
+    "classes": [
+        {
+            "slug": "class-10",
+            "name": "Class 10"
+        },
+        {
+            "slug": "class-12",
+            "name": "Class 12"
+        },
+        {
+            "slug": "class-9",
+            "name": "Class 9"
+        },
+        {
+            "slug": "class-8",
+            "name": "Class 8"
+        },
+        {
+            "slug": "class-11",
+            "name": "Class 11"
+        },
+        {
+            "slug": "class-7",
+            "name": "Class 7"
+        },
+        {
+            "slug": "class-6",
+            "name": "Class 6"
+        }
+    ],
+    "subjects": [
+        {
+            "slug": "mathematics",
+            "name": "Mathematics"
+        },
+        {
+            "slug": "science",
+            "name": "Science"
+        },
+        {
+            "slug": "english",
+            "name": "English"
+        },
+        {
+            "slug": "social-science",
+            "name": "Social Science"
+        },
+        {
+            "slug": "physics",
+            "name": "Physics"
+        },
+        {
+            "slug": "chemistry",
+            "name": "Chemistry"
+        },
+        {
+            "slug": "biology",
+            "name": "Biology"
+        },
+        {
+            "slug": "history",
+            "name": "History"
+        },
+        {
+            "slug": "geography",
+            "name": "Geography"
+        },
+        {
+            "slug": "economics",
+            "name": "Economics"
+        },
+        {
+            "slug": "computer-science",
+            "name": "Computer Science"
+        }
+    ]
+}
