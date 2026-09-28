@@ -1121,7 +1121,7 @@ const topicsData = topicsSnapshot.docs.map(doc => ({
       updateSection(sectionId, 'subQuestionType', value as 'mcq' | 'short');
     } else {
       // Immediately commit to section state for numeric fields
-      commitLocalValue(sectionId, field);
+      updateSection(sectionId, field, value === '' ? 0 : Number(value));
     }
     
     // Close the dropdown
